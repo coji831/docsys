@@ -1496,6 +1496,7 @@ def main() -> int:
         from . import update
         note = update.notice()
         if note:
+            sys.stdout.flush()  # so the notice lands after the report when both are piped together
             print(f"\n{note}", file=sys.stderr)
     return code
 
