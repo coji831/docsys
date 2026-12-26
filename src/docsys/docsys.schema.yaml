@@ -1,0 +1,495 @@
+# ==========================================================================================
+# Docs System - the locked shape (schema)          revision 4          locked 2026-09-19
+# ==========================================================================================
+#
+# WHY THIS FILE EXISTS
+#   `docsys.md` explains the harness and says why it works. This file FIXES it, so a
+#   validator and an index read the contract instead of parsing prose. One fact, one home: every
+#   enumeration, default and dial VALUE quoted in the guide is a restatement of what is here, and
+#   THIS FILE IS THE AUTHORITY. If the two disagree, this one is right and the guide is stale.
+#
+# READ BY
+#   an agent auditing a folder or scaffolding one   (guide, sections 9-10)
+#   the validator                                    (step 2 - enforces `frame`, reads `settings`)
+#   the index and retrieval layer                    (step 3 - reads `settings` and `retrieval`)
+#
+# LOCK POLICY
+#   FRAME    - frozen at `revision`. Changing a frame key is not an edit, it is a new revision with
+#              a CHANGELOG entry, because a frame change makes every conforming folder
+#              non-conforming at once.
+#   SETTINGS - deliberately NOT frozen. Values are expected to differ per folder and per repo.
+#   THE TEST - a change to the SHAPE (a slot, a required field, a closed vocabulary, a harness
+#              part, a policy flag) is a frame change. A change to a NUMBER or a VALUE is a dial
+#              move. Say which one you are making, because the two have different blast radiuses.
+#   KINDS    - every frame key is ENFORCED (a numbered check reads it), RATIONALE (listed in
+#              `rationale_blocks`, read by whoever edits the shape), or ABSENT (it is explanation,
+#              and it belongs to the guide). Measured 2026-09-19: 32% of the frame is rationale, and
+#              every byte of it is named rather than implied.
+#
+# WHAT THIS FILE IS NOT
+#   It is not a template and not a starting point to copy. A repo declares its OWN values in a
+#   profile (`settings.profile_shape`); this file only says what a profile must declare and what
+#   will be checked once it does.
+#
+# TERMINOLOGY - three of this file's words have a standard counterpart, and knowing it is most of what
+#   makes the file portable. The MAP is the INDEX (the generated file listing every leaf); FROZEN is
+#   IMMUTABLE and GENERATED is DERIVED (reproducible builds call the pair source and artifact); and
+#   IDENTITY is what the industry calls canonicalisation plus content addressing - our addition is the
+#   biconditional in `frame.identity`, which says which units are allowed to move. One caveat, because
+#   the word misleads: THIS FILE IS A CONTRACT MANIFEST, NOT A JSON SCHEMA, and nothing validates
+#   against it as one. The guide's full term map is section 12.
+
+schema: docsys
+revision: 4
+locked: 2026-09-19
+last_updated: 2026-09-19
+guide: docsys.md
+authority: this file
+
+# THE SCHEMA OBEYS ITS OWN ENTRY CONTRACT. A revision that is not explained is a revision nobody can
+# audit, so each one carries what moved and why. Newest first, and the head must match `revision` -
+# which the gate checks, because a log that disagrees with the number above it is worse than no log.
+revisions:
+  - revision: 4
+    date: 2026-09-19
+    change: "**Two checks stop reporting green over a real hole, and the frame names which of its own text is enforced.** Check 16 now requires a QUESTION -> leaf table rather than merely leaf names appearing: a list of paths is the anti-pattern the frame names, and the check could not tell the two apart. Check 18 now covers every DECLARED folder instead of only the folders owning leaves. `rationale_blocks` names the four blocks no check reads. No key a check reads was removed, and the profile must move to `schema_revision: 4` or check 8 fails."
+  - revision: 3
+    date: 2026-09-18
+    change: "**Identity, and the first new CATEGORY PARAMETER since the lock - five now, not four.** One rule stated as a biconditional: a unit is FROZEN (byte identity, and nothing may rewrite it) or GENERATED (a projection identity, rewritten freely), and the frozen set must EQUAL the formatter's exemption list. The schema gains `frame.identity`, the profile gains one optional `identity` key, and the gate gains two checks (26, 27). **No sixth harness part** - it generalises the map's fingerprint rule from one artefact to every unit, which is why this is a revision and not a redesign."
+  - revision: 2
+    date: 2026-09-18
+    change: "**Retrieval promoted from a sketch to a contract:** four query kinds (the question decides the store), a five-rung ladder where every rung names what it REQUIRES and when to STOP, five failure modes each with its guard, and an acceptance probe the PROFILE declares so it can be measured rather than asserted. The profile gains one optional key, `retrieval`. No other frame key moved - this is the lock being exercised, not the shape being redesigned."
+  - revision: 1
+    date: 2026-09-18
+    change: "The first lock: the five harness parts, the four layer jobs, the three categories and the derivation procedure, the leaf contract and its closed vocabularies, the map's fingerprint rule, the checks' meta-rules, the enforcement policy, and every dial's default in `settings`."
+
+# ==========================================================================================
+# RATIONALE BLOCKS - named because NO check reads them, and that is the point of the list.
+# The frame carries two kinds of text: what a numbered check reads, and what a reader needs before
+# they may change the shape or adopt it. The second kind is these four. A future check can assert
+# that every frame key is either read by a numbered check or listed here; today the list is the
+# written-down answer, so the question does not have to be re-argued per key.
+rationale_blocks: [costs_bounded, load_mechanisms, checks_contract, identity]
+
+# FRAME - frozen at `revision`
+# ==========================================================================================
+frame:
+  # -------------------------------------------------------------------------------------- harness
+  # A harness, not a system: it knows nothing about what the content SAYS. A coding repo, a client
+  # engagement and a research knowledge base share nothing in their contents and everything here.
+  harness:
+    parts:
+      slots:
+        fixes: "where each job lives - rules, working state, ground truth, history"
+      contract:
+        fixes: "what every unit must declare about itself"
+      addressing:
+        fixes: "every unit has a stable path, and one generated index lists them all"
+      routing:
+        fixes: "how a fact is found, and where a new one goes"
+      instrumentation:
+        fixes: "numbered checks, each with a negative control, plus budgets that ratchet one way"
+    sixth_part_rule: "a pattern that needs a SIXTH part means the frame is changing, not the settings - record the decision before adding it"
+
+  # RATIONALE - no check reads this, and no check can. It is here because anyone proposing a
+  # change has to say which of the three costs it lowers, and the gate cannot ask that question.
+  costs_bounded:
+    finding: "grep and hope, measured at 18 candidate reads for five facts -> the loaded rule names the unit, 5 reads"
+    trusting: "read it and judge -> status + last-verified + a citation answer `is this live?` without reading it"
+    adding: "`where does this go?` -> one routing table, loaded at the moment the fact is learned"
+
+  # --------------------------------------------------------------------------------------- layers
+  # Four JOBS. Which folder carries them is a category question (see `slots_by_category`).
+  layers:
+    - job: rules
+      path: ".github/"
+      carries: "hard rules - what to do and not do"
+      lifetime: permanent
+      load: scope
+      reached_by: "`applyTo` on the path being edited, or a skill on the task"
+    - job: working-state
+      path: "context/"
+      carries: "working state across sessions"
+      lifetime: short-and-unstable
+      load: always-or-as-needed
+    - job: ground-truth
+      path: "docs/"
+      carries: "ground truth about the code or the business"
+      lifetime: long-and-stable
+      load: by-link
+    - job: history
+      path: "records/"
+      carries: "work items, evidence, hours, changes"
+      lifetime: append-only
+      load: as-needed
+
+  # RATIONALE - no check reads this. It is a ratchet on additions: the rule is that a third
+  # mechanism does not exist, and a repo that adds one would have nothing to point at without it.
+  load_mechanisms:
+    count: 2
+    rule: "these two are the whole surface; anything else is either one of them wearing a different name, or a file nothing loads"
+    mechanisms:
+      - {
+          name: applyTo,
+          trigger: "a path you are touching",
+          use_for: "`when I edit this kind of file, these rules apply`",
+        }
+      - {
+          name: skill-description,
+          trigger: "the task you are doing",
+          use_for: "`when I am about to do this kind of thing`",
+        }
+
+  # ---------------------------------------------------------------------------------------- tests
+  tests:
+    # `layer_split` and `boundary` used to sit here, and both were read by nothing. Their homes are
+    # the guide: the ship-something-wrong test is section 1, the boundary rule is section 8.
+    pointer:
+      rule: "the file that loads where the question arises names which leaf answers what, as a question -> leaf table"
+      anti_pattern: "a list of paths - keyword search fails on overloaded vocabulary, so the mapping must be by question"
+    write_path:
+      rule: "the file that loads when the fact is learned carries the routing table"
+      because: "a router scoped to the docs folder fires when you are already at the destination, which is the wrong moment - the moment you learn a fact you are in the code"
+      table: "durable fact -> this leaf; a decision and its reason -> the changelog; in-flight -> working state; nothing durable -> do not write it"
+    category_derivation:
+      question: "which category is this FOLDER, and which does it CLAIM to be?"
+      because: "a folder that is one category wearing another's shape is the most common defect, and no amount of number-checking finds it"
+      order:
+        - "check the parameters first - nine times in ten the folder is one of the three and only the test, citation, staleness or leaf-size expectation differs"
+        - "if a new SLOT is needed, or a new harness part, that is a different system - say so in writing before creating the folder"
+        - "otherwise derive it from the consumer's failure mode: who reads it, and what breaks when it is wrong"
+      forbid: "`other` is not a category - it is this procedure. A folder left in an `other` bucket is an unmade decision"
+
+  # ----------------------------------------------------------------------------------- categories
+  # ALLOWED NAMES ONLY, and that is the whole block. The category is a property of the FOLDER, not of
+  # the repo, and these three are the closed set a folder is tested against.
+  #
+  # What each name MEANS - the consumer, the test, the citation form, what an identity is over - is
+  # prose read by a person choosing a name, and it lives in `docsys.md` section 1a. The
+  # VALUES a name supplies live in `settings.per_category`. Twenty-one prose keys used to sit here and
+  # no check read one of them; they are gone rather than duplicated.
+  # A category supplies exactly FIVE parameters and nothing else - the machinery does not move.
+  categories:
+    coding: {}
+    client-engagement: {}
+    research-knowledge-base: {}
+
+  # `slots_by_category` and `per_category_variance` used to sit here. Both were examples of a valid
+  # arrangement, both were read by nothing, and both are already carried - verbatim and at greater
+  # length - in `docsys.md` section 1a ("Which folders each category actually uses" and
+  # "What changes with the category, and what does not"). One fact, one home: the guide explains,
+  # the frame enforces. An example that only a human reads belongs to the document a human reads.
+
+  # ------------------------------------------------------------------------------- leaf contract
+  leaf_contract:
+    applies_to: "every ground-truth leaf"
+    syntax: "a YAML frontmatter block, first thing in the file"
+    fields:
+      - name: purpose
+        type: string
+        required: true
+        note: "one sentence; it becomes the row in the generated map and it is the map's only prose"
+      - name: status
+        type: enum
+        required: true
+        vocabulary: [current, historical, parked, proposal]
+        note: "closed, so `is this live?` is answerable without reading the file"
+      - name: last-verified
+        type: date
+        required: true
+        format: YYYY-MM-DD
+        note: "the input to the staleness check; without a check reading it, it is decoration"
+      - name: audience
+        type: enum
+        required: true
+        vocabulary: [agent, human, both]
+        note: "whether an agent may quote it to a human as-is"
+    closed_vocabularies: "a value outside a listed vocabulary is a finding, not a new option"
+    field_count: 4
+    prohibitions:
+      - "no volatile field (file size, edit count, hash of the body) - it makes the map fingerprint volatile, so the freshness check is permanently red and then ignored"
+      - "never copy content between layers - point at it; every two-copy fact rots"
+
+  # -------------------------------------------------------------------------------- map contract
+  map_contract:
+    generated: true
+    hand_edited: false
+    rationale: "a hand-maintained index is a drift risk whose maintenance cost compounds"
+    filename: "README.md, inside the ground-truth layer"
+    columns: [Leaf, Status, Verified, Audience, Purpose]
+    fingerprint:
+      covers: "each leaf's path and its four frontmatter fields"
+      excludes: "leaf bodies, and anything volatile"
+      consequence: "a body-only edit correctly leaves the map-freshness check quiet"
+    freshness_is_two_checks:
+      - "the map matches its inputs  -> the map is honest"
+      - "a human re-read the leaf recently -> the leaf is alive"
+    neither_checks: "whether the body is still TRUE - that is the citation and the audit"
+    one_map_rule: "build one map; a second list covering the same units will disagree with it, and three lists that can disagree is the defect this replaces"
+
+  # ------------------------------------------------------------------------------------- identity
+  # RATIONALE - no check reads THIS block. Checks 26 and 27 read the PROFILE's `identity` block,
+  # which states the local instance of the rule below; the universal rule is here so that a profile
+  # author has something to declare against. The reasoning is guide section 5a.
+  # ONE RULE, AND IT IS A BICONDITIONAL - which is what makes it checkable. The frozen set and the
+  # formatter's exemption list must be THE SAME SET: drift in either direction is a defect, and both
+  # directions have been paid for. This is the map's fingerprint rule, generalised from one artefact
+  # to every unit; the map was the instance we already got right.
+  identity:
+    rule: "a unit is FROZEN (a byte identity, and nothing may rewrite it) or GENERATED (an identity over declared fields, and it may be rewritten freely). There is no third state, and a byte hash over something nobody protects is the state every repo drifts into"
+    states:
+      frozen:
+        identity: "a hash over NORMALISED bytes, and raw ONLY where the content is binary"
+        protection: "the formatter's exemption list must cover it. A hash over a format-eligible file is not an identity, it is an alarm that fires on a reformat as readily as on a change"
+        why_raw_for_binary: "a compressed artefact carries CR LF byte pairs as DATA, so normalising one publishes an identity that no raw re-hash can reproduce. That is one step worse than a wrong line ending: a normalised line ending is recoverable and a normalised binary is not"
+      generated:
+        identity: "a projection over DECLARED FIELDS, never over the body"
+        protection: "none needed - being rewritten freely is what generated MEANS"
+        example: "the map's fingerprint: each leaf's path and its four fields, bodies excluded, so a body-only edit correctly leaves the freshness check quiet"
+    checkout_independence: "a text identity must describe the REVISION, not the checkout it was materialised in. Line endings belong to the checkout, and the mechanism already exists - git normalises to LF in the index per the DECLARED attributes, and `git hash-object --path=<f>` applies those filters where `--no-filters` deliberately does not. Do not invent a normaliser where the VCS has one; say who owns it"
+    normalization_limit: "normalisation absorbs line endings and NOTHING ELSE. A formatter's content edit can be byte-for-byte the same length - emphasis markers, table padding, quote style - so 'we normalise before hashing' is NOT a defence for a format-eligible file. Only exemption, a PROVEN no-op, or a projection is"
+    exemption_is_an_index: "the exemption list IS an index, and it drifts from the set it indexes exactly as a hand-maintained map does. Three incidents in one repo, all of them the list lagging the set: a pass that rewrote a frozen instrument until it stopped executing, a depth-one glob that protected nothing at depth three, and sixteen hashed files nobody had excluded. DERIVE the list from the frozen set, or check the two against each other"
+    one_implementation: "an identity has exactly one implementation and every caller imports it. The measured price of a second copy: a rule kept in two places, a third reader that did not know it, NINETEEN PHANTOM MOVES over a set nothing had touched, and a downstream bound silently widened until it could only be right by accident"
+    attribution: "when a byte changes, ask which of three did it - me, a formatter, or a checkout. Any of the three means the identity was the wrong kind. A save is not evidence, so a clean `git status` after a write is not proof of the bytes"
+    writer_declaration: "name the writers that may rewrite a unit, with their versions, or declare `none`. Fail open on absence works for a FOLDER nobody declared; it does not work for a WRITER you cannot see. Where the tools cannot be named and versioned, nothing outside the exemption list may carry a byte identity"
+
+  # ------------------------------------------------------------------------------------ retrieval
+  # THE QUESTION DECIDES THE STORE, and getting the kind wrong is the common error: asking the MAP
+  # whether a fact is still TRUE, or asking a LEAF what changed last week. Four kinds, four stores.
+  retrieval:
+    mechanism: "a question -> leaf pointer inside the file that loads where the question arises"
+    why_it_pays: "measured - 5 candidate reads / 133,422 B with a pointer, against 18 / 343,172 B without"
+    why_it_is_a_floor: "the reader modelled was thorough rather than clever, it counted only the project's own leaves, and a lost agent then falls through to the target repo's own briefs"
+    pointer_cost: "roughly 300 bytes of scoped load"
+    query_kinds:
+      fact:
+        ask: "what is true about this code, this business, or this research?"
+        store: "a leaf"
+        reached_by: "the pointer, then the leaf, read whole"
+        citation: "the leaf's own"
+      state:
+        ask: "is this still alive, and has anyone looked lately?"
+        store: "the leaf's four fields, as the map renders them"
+        reached_by: "the map - NO body is read to answer this"
+        citation: "status plus last-verified"
+      history:
+        ask: "what changed, and why?"
+        store: "the changelog"
+        reached_by: "the entry contract's section key"
+        citation: "the entry's date and its affected_files"
+      write:
+        ask: "where does this new fact go?"
+        store: "the write-path table"
+        reached_by: "the rule that loads where the fact was learned"
+        citation: "not applicable - the answer is a destination"
+    ladder:
+      - rung: 1
+        does: "a metadata filter over the map - status, audience, last-verified, category"
+        requires: "the leaf contract, and a generated map"
+        stop_when: "the question is a STATE question: the metadata answers it and no body is read"
+      - rung: 2
+        does: "the map's purpose line names the leaf that answers the question"
+        requires: "a generated map, and purpose lines written for someone choosing between leaves"
+        stop_when: "one leaf remains a candidate"
+      - rung: 3
+        does: "the pointer: a question -> leaf table, in the file that loads where the question arises"
+        requires: "the pointer, and the write path beside it"
+        stop_when: "the pointer names a leaf - read that leaf whole and stop, rather than keep searching"
+      - rung: 4
+        does: "semantic search over ADDRESSED content only"
+        requires: "an address for every unit, so a hit can be traced back to a leaf and cited"
+        stop_when: "never as the first move - over the same words it reproduces the ambiguity the pointer exists to remove"
+      - rung: 5
+        does: "grep, and read every candidate that matches"
+        requires: "nothing - this is the rung that always works and always costs the most"
+        stop_when: "only after rungs 1-3 have failed"
+        known_failure: "overloaded vocabulary: the earlier rungs exist because this one cannot tell a GitHub login from a login test"
+    failure_modes:
+      - mode: "overloaded vocabulary"
+        evidence: "a grep for `auth` matched four of five leaves, and the extras were a GitHub login in one and a login test in another - the home leaf stated the auth design plainly"
+        guard: "the pointer is a question -> leaf table and not a keyword index; a search score is a candidate, never evidence"
+      - mode: "unaddressed content"
+        evidence: "a leaf nobody can find is indistinguishable from a leaf that does not exist"
+        guard: "the map is generated FROM the leaves, so an unaddressed leaf is a CHECK failure rather than a search miss"
+      - mode: "a pointer naming a leaf that moved"
+        evidence: "the reference's own pin check found two dead revisions on its first run"
+        guard: "the gate resolves every pointer target and every pinned revision"
+      - mode: "metadata read as truth"
+        evidence: "`status: current` and `last-verified` answer different questions - one is intent, the other is a visit"
+        guard: "two freshness checks, never one, plus the audit that asks whether the body is still true"
+      - mode: "a citation without a pin"
+        evidence: "a coding leaf's `path:line` is worth nothing without the commit it was read at, and a stale pin reads exactly like a fresh one"
+        guard: "the citation form is a per-category PARAMETER, so it can differ where the content differs"
+    acceptance_probe:
+      question_count: 5
+      asks: "five facts an agent needs in a repo - auth flow, deploy target, status transitions, test commands, env vars"
+      declared_in: "the profile's `retrieval.probe`, so the questions are repo-specific while the contract is not"
+      pass: "every question resolves above the fallback rung, and the answer names the unit it came from"
+      measured_by: "the gate's --probe, which counts candidate reads and bytes along both paths"
+      readings:
+        {
+          with_pointer_reads: 5,
+          with_pointer_bytes: 133422,
+          without_reads: 18,
+          without_bytes: 343172,
+        }
+
+  # ------------------------------------------------------------------------------------ checks
+  # RATIONALE - no check reads this block, because its strong half is enforced by CONSTRUCTION
+  # instead: `--self-test` builds a conforming fixture and proves that every labeled check fails
+  # when its subject breaks, which is the negative-control rule written as code rather than text.
+  checks_contract:
+    style: "one script, numbered labels, one command"
+    labels: "gapless; a removed check retires its number, it does not free it"
+    docstring: "says WHY the check exists, not what it does - the why is what stops someone deleting it"
+    runs_on: "the working tree, so a green sweep says nothing about what is committed"
+    consequence: "`git status` must be clean after a commit, and read a blob out of the commit when it matters"
+    every_check_has: "a negative control - break the thing it guards, watch it fail, restore, and verify the restore is byte-identical"
+    unproven_check: "a check that has never failed has not been shown to check anything"
+    budgets: "lower-only ratchets"
+    code_span_rule: "a marker inside a backticked code span is a QUOTATION, not a path and not a citation"
+    meta_rules:
+      - "a new check gets a negative control, and the restore is verified byte-identical"
+      - "narrow it until it has zero false positives - a check that cries wolf is a check nobody reads"
+      - "prefer warn when two different answers are both honest"
+      - "a budget is a ratchet: set where the project is today, and it may only be lowered"
+      - "every check reads the working tree - which says nothing about the commit"
+      - "label numbers stay gapless; the docstring says why"
+    concern_groups:
+      [
+        chain-and-evidence,
+        work-flow,
+        records-hygiene,
+        generated-views-match-sources,
+        claims-and-references,
+        the-rules-themselves,
+        external-state,
+      ]
+    notes: "the group list is general; the label numbers are per-implementation and are not part of the frame"
+
+  # ------------------------------------------------------------------------------------ entries
+  # The changelog entry shape lives in the guide, section 3.4. A contract does not repeat a template.
+
+  # ------------------------------------------------------------------------------- enforcement
+  enforcement:
+    ordering: "three ways to gate, cheapest first - a pre-commit hook, then one CI step, then by hand"
+    observation: "a gate nobody runs is a reminder; wire a hook or a CI step"
+    policy:
+      no_profile: skip
+      no_declared_folder: skip
+      folder_claims_a_category_it_is_not: fail
+      contract_violation: fail
+      parameter_out_of_range: warn
+      unclassified_folder: warn
+      frame_key_edited_without_a_revision_bump: fail
+    severity_mapping:
+      fail_on:
+        [
+          leaf-frontmatter-missing-or-invalid,
+          closed-vocabulary-violation,
+          map-does-not-match-its-inputs,
+          label-gaps,
+          frame-edited-without-revision-bump,
+        ]
+      warn_on:
+        [
+          leaf-past-its-staleness-horizon,
+          leaf-over-its-size-expectation,
+          load-over-cap,
+          a-clone-pinned-to-a-revision-that-is-gone,
+        ]
+    asymmetry: "FAIL OPEN ON ABSENCE, FAIL CLOSED ON SHAPE - a folder that never declared itself is skipped silently; a folder that declared itself must satisfy the contract"
+    ratchet_semantics: "the profile's recorded value is a CEILING, so lowering it is a pass and raising it is a finding"
+    self_check: "a validator is instrumentation, so it obeys `checks_contract` - numbered, gapless, a negative control each, and a docstring that says why"
+
+# ==========================================================================================
+# SETTINGS - not frozen; expected to differ per folder and per repo
+# ==========================================================================================
+settings:
+  dials:
+    - name: always_on_cap_bytes
+      controls: "the unconditional rule load, every dispatch, every role"
+      default: 28500
+      reference_value: 28500
+      scope: repo
+      ratchet: lower-only
+      set_by: "measure the current load and set the cap just above it"
+    - name: leaf_max_bytes
+      controls: "the largest single ground-truth leaf"
+      default: 32505
+      reference_value: 32505
+      scope: category
+      ratchet: lower-only
+      set_by: "the largest leaf you have when you write it"
+      why: "retrieval cost IS the size of the leaf you land in - a pointer gets you to the file, then you read the whole file"
+    - name: stale_days
+      controls: "how long a leaf may go un-re-read"
+      default: 42
+      reference_value: 42
+      scope: category
+      ratchet: "either direction, but consciously - too short nags about correct content, and a check that nags is a check that gets silenced"
+      set_by: "the rhythm you actually review at; six weeks is a working default for coding leaves"
+    - name: changelog_live_entries
+      controls: "how many entries stay live before rolling"
+      default: 20
+      reference_value: 20
+      scope: repo
+      ratchet: lower-only
+    - name: changelog_keys
+      controls: "the validated entry shape"
+      default: 6
+      reference_value: 6
+      scope: repo
+      ratchet: frozen
+      set_by: "fix it once, then never negotiate per entry"
+    - name: leaf_frontmatter_fields
+      controls: "what the map can render"
+      default: 4
+      reference_value: 4
+      scope: frame
+      ratchet: frozen
+      set_by: "do not add a volatile field"
+
+  # Per-category values. `null` means the profile MUST set it - there is no honest default.
+  # A single staleness number across categories is the defect the guide names: it produces a check
+  # that nags about correct content, which is how a check becomes a thing people silence.
+  # Only the values a check reads. `leaf_size_expectation` and `trigger_note` were prose here too,
+  # and they are prose in the guide (section 7), which is where a person reads them.
+  # `null` is not permissive: it means the profile MUST set the value on the folder, and check 18
+  # now holds every declared folder to that.
+  per_category:
+    coding:
+      stale_days: 42
+    client-engagement:
+      stale_days: null
+    research-knowledge-base:
+      stale_days: null
+
+  # What a repo declares. This is the artifact steps 2 and 3 read; the schema is what they compare it to.
+  profile_shape:
+    filename: "docsys.yaml, at the repo root"
+    rationale: "the profile is how a folder DECLARES itself, which is what makes fail-open-on-absence safe"
+    required:
+      schema_revision: "the revision this profile was written against"
+      folders: "list of {path, category, dials?} - the category is per FOLDER"
+      ground_truth:
+        map: "path to the generated map"
+        generator: "the script that writes it, and its --check entry point"
+        leaf_globs: "what counts as a leaf"
+      rules: "the always-on files, and the cap in bytes"
+      pointers: "the files carrying the question -> leaf table and the write path"
+      sweep: "{entrypoint, label_range, hook, ci}"
+    optional:
+      boundary: "the third-party rule, if this repo has a third party"
+      clone_pins: "paths outside this repo that leaves cite a revision of"
+      entries: "the changelog and its keep count"
+      retrieval:
+        probe: "[{question, leaf}] - the repo's own five facts. The CONTRACT is universal; the questions are not, and a probe written by the schema would measure the schema"
+        implementation: "HOW the rungs are served - fts, vectors, an MCP tool. The contract does not care, and this is here so the local choice is written down rather than assumed"
+      identity:
+        implementation: "the one module that computes an identity, which every caller imports"
+        exceptions: "[{path, why}] - the raw hashes a repo takes DELIBERATELY, each with its reason. An exception without a reason is a habit, and a stale one is a licence nobody is using"
+        scan: "the globs to sweep for a SECOND implementation, so the one-implementation rule can be checked rather than asserted"
+        pattern: "what a second implementation looks like in this repo's language"
+        frozen: "{manifests: [...], units: [...]} - where the frozen set is written down. A manifest line is a digest followed by a repo-relative path; `units` is the escape hatch for a repo whose freeze is not a manifest"
+        formatters: "{tools: [{name, version}], exemption_file: <path>} - the writers that may rewrite a unit, and the file that declares what they must not touch"

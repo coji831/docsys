@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "docsys"
+dynamic = ["version"]
+description = "A shape gate for agent-facing documentation: leaf metadata, a generated index, budgets and pointers."
+readme = "README.md"
+license = { text = "MIT" }
+authors = [{ name = "Hiep Le Huy" }]
+requires-python = ">=3.9"
+dependencies = ["PyYAML>=6"]
+
+[project.scripts]
+docsys = "docsys.cli:main"
+
+[tool.setuptools.dynamic]
+version = { attr = "docsys.__version__" }
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+docsys = ["docsys.schema.yaml", "docsys.md"]

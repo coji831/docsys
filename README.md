@@ -1,0 +1,83 @@
+# docsys
+
+A shape gate for the documentation an agent reads. It checks that every ground-truth file declares what
+it is, that a generated index matches those files, that always-loaded rules stay under a byte budget and
+that the rules point to the right file. It does not judge whether the text is true.
+
+Status: **not released yet**, so the two `uvx` commands below work only once this repo is on GitHub.
+From a local checkout, `pip install .` gives the same `docsys` command.
+
+## Set up a repo
+
+```bash
+uvx --from git+https://github.com/coji831/docsys docsys init
+```
+
+`init` writes `docsys.yaml`, a starter doc and index, a question table in `AGENTS.md` and a
+pre-commit hook. It overwrites nothing. Existing files under `docs/` need the metadata shown below.
+
+## Give an agent access (MCP)
+
+```bash
+claude mcp add docsys -- uvx --from git+https://github.com/coji831/docsys docsys mcp
+```
+
+Tools: `check`, `find` (which file answers a question), `status` (is a file current) and `write_map`.
+Other MCP clients use the same command: `uvx`, with the arguments after it.
+
+## Use
+
+`init` writes `docsys.yaml` for you. A repo without one is not judged. This is what it can hold:
+
+```yaml
+schema_revision: 4
+folders:
+  - path: docs
+    category: research-knowledge-base   # or: coding, client-engagement
+    dials: {stale_days: 90}
+ground_truth:
+  map: docs/README.md
+  generator: builtin
+  leaf_globs: ["docs/**/*.md"]
+rules:
+  always_on: [AGENTS.md]
+  cap_bytes: 8000
+pointers:
+  question_table: [AGENTS.md]   # holds a | Question | Read | table
+  write_path: [AGENTS.md]       # says where a new fact goes
+sweep:
+  entrypoint: scripts/check.sh  # the file that runs the gate
+  hook: null
+  ci: null
+retrieval:
+  probe:                        # five facts someone needs here, and the file that answers each
+    - {question: "what are we building, and for whom?", leaf: docs/a.md}
+    - {question: "how is it deployed?", leaf: docs/a.md}
+    - {question: "how are the tests run?", leaf: docs/a.md}
+    - {question: "which environment variables are needed?", leaf: docs/a.md}
+    - {question: "how does sign-in work?", leaf: docs/a.md}
+```
+
+Each file under `docs/` starts with:
+
+```yaml
+---
+purpose: "one sentence; it becomes the row in the index"
+status: current          # current | historical | parked | proposal
+last-verified: 2026-01-01
+audience: agent          # agent | human | both
+---
+```
+
+| Command | What it does |
+| --- | --- |
+| `docsys init` | declare a docs system in this repo |
+| `docsys mcp` | serve the tools to an agent over stdio |
+| `docsys` | run the 27 checks; exit 1 on a failure, warnings do not fail |
+| `docsys --write-map` | regenerate the index |
+| `docsys --list` | what each check enforces, and why |
+| `docsys --probe` | compare the cost of finding a fact with and without pointers |
+| `docsys --self-test` | prove every check fails when its subject is broken |
+
+The shape is defined in [`docsys.schema.yaml`](src/docsys/docsys.schema.yaml) and explained
+in [the guide](src/docsys/docsys.md). Licensed MIT.
