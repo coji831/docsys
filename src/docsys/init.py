@@ -117,6 +117,8 @@ def main(argv: list[str]) -> int:
             done.append(f"appended the question table to {entry}")
 
     write_new(repo / ".githooks" / "pre-commit", HOOK, done, repo)
+    # A checkout that converts to CRLF would break the script's first line.
+    write_new(repo / ".githooks" / ".gitattributes", "* text eol=lf\n", done, repo)
     (repo / ".githooks" / "pre-commit").chmod(0o755)
 
     schema = yaml.safe_load(cli.SCHEMA_DEFAULT.read_text(encoding="utf-8"))
@@ -139,12 +141,16 @@ def main(argv: list[str]) -> int:
     (repo / target).parent.mkdir(parents=True, exist_ok=True)
     (repo / target).write_text(cli.map_text(ctx), encoding="utf-8", newline="\n")
     done.append(f"wrote the index {target}")
-    if not args.no_hook:
+    # A hook that fails from the first minute would block every commit, so it waits for the metadata.
+    bare = [p for p in leaves if not cli.frontmatter_of(p)]
+    if bare and not args.no_hook:
+        done.append("the hook is not enabled yet; once `docsys` passes, enable it with: "
+                    "git config core.hooksPath .githooks")
+    elif not args.no_hook:
         done.append(enable_hook(repo))
 
     for line in done:
         print(f"  {line}")
-    bare = [p for p in leaves if not cli.frontmatter_of(p)]
     if bare:
         print(f"\n  {len(bare)} existing file(s) under docs/ have no frontmatter, so the check fails until "
               f"they do:")

@@ -704,7 +704,7 @@ def c21(ctx):
     if unwired:
         ctx.notes.append(
             "the sweep is UNGATED on " + " and ".join(unwired) + ": it runs when someone "
-            "remembers. That is what both real implementations do, and it is the ceiling on both.")
+            "remembers.")
     return True, f"{entry}" + (" (ungated)" if unwired else "")
 
 
@@ -1159,13 +1159,15 @@ def build_context(repo: Path, schema_path: Path) -> Ctx:
     return ctx
 
 
-def report(ctx: Ctx, results: list[Result]) -> int:
+def report(ctx: Ctx, results: list[Result], verbose: bool = False) -> int:
     print(f"docsys: revision {ctx.schema.get('revision', '?')} of the shape, "
           f"against {ctx.repo}")
     print("=" * 78)
     group = None
     for r in results:
         chk = next(c for c in CHECKS if c.n == r.n)
+        if r.ok and not verbose:
+            continue
         if chk.group != group:
             group = chk.group
             print(f"\n  {group} - {GROUP_WHY.get(group, '')}")
@@ -1453,6 +1455,7 @@ def main() -> int:
                     help="price retrieval along both paths (a measurement, not an index)")
     ap.add_argument("--self-test", action="store_true", help="the negative control for every check")
     ap.add_argument("--list", action="store_true", help="what this enforces, and why")
+    ap.add_argument("-v", "--verbose", action="store_true", help="also show the checks that pass")
     args = ap.parse_args(argv)
 
     if args.self_test:
@@ -1520,7 +1523,7 @@ def main() -> int:
         if echoed:
             ctx.notes.append(f"the guide also states {', '.join(echoed)} - one fact, one home: if "
                              f"that is a restatement rather than evidence, it will rot")
-    return report(ctx, evaluate(ctx))
+    return report(ctx, evaluate(ctx), args.verbose)
 
 
 if __name__ == "__main__":

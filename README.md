@@ -14,7 +14,8 @@ uvx --from git+https://github.com/coji831/docsys docsys init
 ```
 
 `init` writes `docsys.yaml`, a starter doc and index, a question table in `AGENTS.md` and a
-pre-commit hook. It overwrites nothing. Existing files under `docs/` need the metadata shown below.
+pre-commit hook. It overwrites nothing. Existing files under `docs/` need the metadata shown below; until
+they have it, `init` leaves the hook switched off.
 
 ## Give an agent access (MCP)
 
@@ -73,7 +74,7 @@ audience: agent          # agent | human | both
 | --- | --- |
 | `docsys init` | declare a docs system in this repo |
 | `docsys mcp` | serve the tools to an agent over stdio |
-| `docsys` | run the 27 checks; exit 1 on a failure, warnings do not fail |
+| `docsys` | run the 27 checks and print what failed (`-v` shows all); exit 1 on a failure |
 | `docsys --write-map` | regenerate the index |
 | `docsys --list` | what each check enforces, and why |
 | `docsys --probe` | compare the cost of finding a fact with and without pointers |

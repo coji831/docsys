@@ -60,6 +60,21 @@ class InitTest(unittest.TestCase):
                              capture_output=True, text=True).stdout.strip()
         self.assertEqual(got, ".githooks")
 
+    def test_init_does_not_enable_a_hook_that_would_fail(self):
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        (self.repo / "docs").mkdir()
+        (self.repo / "docs" / "old.md").write_text("# no metadata\n", encoding="utf-8")
+        self.assertIn("not enabled yet", cli("init", "--repo", str(self.repo)).stdout)
+        got = subprocess.run(["git", "-C", str(self.repo), "config", "--get", "core.hooksPath"],
+                             capture_output=True, text=True).stdout.strip()
+        self.assertEqual(got, "")
+
+    def test_a_passing_run_prints_only_the_summary(self):
+        cli("init", "--repo", str(self.repo))
+        short = cli("check", "--repo", str(self.repo)).stdout
+        self.assertNotIn("] OK", short)
+        self.assertIn("] OK", cli("check", "-v", "--repo", str(self.repo)).stdout)
+
     def test_mcp_lists_and_runs_the_tools(self):
         cli("init", "--repo", str(self.repo))
         replies = rpc(self.repo, {"id": 1, "method": "initialize", "params": {"protocolVersion": "2025-06-18"}},
