@@ -16,7 +16,23 @@ uvx --from git+https://github.com/coji831/docsys docsys init
 `init` writes `docsys.yaml`, a starter doc and index, a question table in `AGENTS.md` and a
 pre-commit hook. It overwrites nothing.
 
-**Already have docs?** Files under `docs/` without metadata are listed under `baseline` in `docsys.yaml`.
+It looks for `docs/`, `doc/`, `documentation/`, `wiki/` and `adr/` folders, and asks which to include when
+there is more than one.
+
+| Flag | Does |
+| --- | --- |
+| `--path DIR` | include this folder without asking (repeatable) |
+| `--exclude GLOB` | leave files out, such as `docs/archive/**` (repeatable) |
+| `--category` | `coding`, `client-engagement` or `research-knowledge-base`; guessed if not given |
+| `--strict` | no baseline: every existing doc needs metadata now |
+| `--no-hook` | write the hook but do not enable it |
+| `--dry-run` | show what would happen and change nothing |
+| `--yes` | accept the defaults without asking |
+
+These are saved in `docsys.yaml`, so every later run and the hook check the same files. An agent can run
+`--dry-run`, ask you which folders, then pass `--path`.
+
+**Already have docs?** Files in the included folders without metadata are listed under `baseline` in `docsys.yaml`.
 They are exempt and left out of the index; new files need the metadata shown below. Add metadata to an old
 file and remove it from the list. The list may only shrink, compared with the last commit.
 

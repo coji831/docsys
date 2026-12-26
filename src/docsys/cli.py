@@ -47,6 +47,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fnmatch
 import hashlib
 import re
 import shutil
@@ -160,6 +161,11 @@ def declared_folders(ctx: Ctx) -> list[dict]:
     return [f for f in folders if isinstance(f, dict)]
 
 
+def excluded(rel: str, patterns: list[str]) -> bool:
+    """`*` crosses folders here, so `docs/archive/**` takes everything below it."""
+    return any(fnmatch.fnmatch(rel, str(p)) for p in patterns)
+
+
 def leaf_glob_matches(ctx: Ctx) -> list[Path]:
     """Everything the leaf globs match, MINUS the file the profile declares as its map.
 
@@ -172,7 +178,8 @@ def leaf_glob_matches(ctx: Ctx) -> list[Path]:
     out: list[Path] = []
     for g in gt.get("leaf_globs") or []:
         for p in ctx.repo.glob(str(g)):
-            if p.is_file() and p.resolve() != skip:
+            if (p.is_file() and p.resolve() != skip
+                    and not excluded(p.relative_to(ctx.repo).as_posix(), gt.get("exclude") or [])):
                 out.append(p)
     return sorted(set(out))
 

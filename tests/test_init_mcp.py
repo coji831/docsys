@@ -1,3 +1,4 @@
+import io
 import json
 import os
 import subprocess
@@ -5,8 +6,14 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
+
+import yaml
 
 SRC = str(Path(__file__).resolve().parents[1] / "src")
+sys.path.insert(0, SRC)
+from docsys import init  # noqa: E402
+
 ENV = {**os.environ, "PYTHONPATH": SRC, "PYTHONDONTWRITEBYTECODE": "1"}
 
 
@@ -24,6 +31,11 @@ def rpc(repo, *messages):
 def call(repo, name, **arguments):
     reply = rpc(repo, {"id": 1, "method": "tools/call", "params": {"name": name, "arguments": arguments}})[0]
     return reply["result"]["isError"], reply["result"]["content"][0]["text"]
+
+
+class Tty(io.StringIO):
+    def isatty(self):
+        return True
 
 
 class InitTest(unittest.TestCase):
@@ -97,6 +109,53 @@ class InitTest(unittest.TestCase):
 
         (self.repo / "docs" / "old-deploy.md").unlink()
         self.assertIn("is gone", check().stdout)
+
+    def files(self, *names):
+        for name in names:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            (self.repo / name).write_text("# x\n", encoding="utf-8")
+
+    def profile(self):
+        return yaml.safe_load((self.repo / "docsys.yaml").read_text(encoding="utf-8"))
+
+    def test_dry_run_reports_the_folders_and_writes_nothing(self):
+        self.files("docs/a.md", "wiki/b.md", "node_modules/x/docs/c.md", "packages/p/docs/d.md")
+        before = sorted(self.repo.rglob("*"))
+        out = cli("init", "--repo", str(self.repo), "--dry-run").stdout
+        self.assertEqual(before, sorted(self.repo.rglob("*")))
+        self.assertIn("--path wiki", out)
+        self.assertIn("--path packages/p/docs", out)
+        self.assertNotIn("node_modules", out)
+
+    def test_paths_exclude_category_and_strict(self):
+        self.files("docs/a.md", "docs/archive/old.md", "wiki/b.md", "package.json")
+        out = cli("init", "--repo", str(self.repo), "--path", "docs", "--path", "wiki",
+                  "--exclude", "docs/archive/**")
+        self.assertEqual(out.returncode, 0, out.stderr)
+        got = self.profile()
+        self.assertEqual([f["path"] for f in got["folders"]], ["docs", "wiki"])
+        self.assertEqual({f["category"] for f in got["folders"]}, {"coding"})
+        self.assertEqual(got["baseline"], ["docs/a.md", "wiki/b.md"])
+        self.assertEqual(cli("check", "--repo", str(self.repo)).returncode, 0)
+        (self.repo / "docsys.yaml").unlink()
+        out = cli("init", "--repo", str(self.repo), "--strict").stdout
+        self.assertNotIn("baseline", self.profile())
+        self.assertIn("does not pass yet", out)
+
+    def test_a_path_outside_the_repo_is_refused(self):
+        for bad in ("..", ".", "nowhere"):
+            self.assertNotEqual(cli("init", "--repo", str(self.repo), "--path", bad).returncode, 0)
+        self.assertFalse((self.repo / "docsys.yaml").exists())
+
+    def test_a_person_is_asked_which_folders_and_about_the_hook(self):
+        self.files("docs/a.md", "wiki/b.md")
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        answers = iter(["9", "1,2", "n"])
+        with mock.patch("sys.stdin.isatty", return_value=True), mock.patch("sys.stdout", new_callable=Tty), \
+                mock.patch("builtins.input", lambda _: next(answers)):
+            self.assertEqual(init.main(["--repo", str(self.repo)]), 0)
+        self.assertEqual([f["path"] for f in self.profile()["folders"]], ["docs", "wiki"])
+        self.assertEqual(self.hooks_path(), "")
 
     def test_a_passing_run_prints_only_the_summary(self):
         cli("init", "--repo", str(self.repo))

@@ -476,6 +476,7 @@ settings:
         map: "path to the generated map"
         generator: "the script that writes it, and its --check entry point"
         leaf_globs: "what counts as a leaf"
+        exclude: "optional: patterns for files the globs match that are not leaves"
       rules: "the always-on files, and the cap in bytes"
       pointers: "the files carrying the question -> leaf table and the write path"
       sweep: "{entrypoint, label_range, hook, ci}"
