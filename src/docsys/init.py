@@ -16,9 +16,10 @@ from pathlib import Path
 
 import yaml
 
-from . import cli
+from . import __version__, cli
 
-SOURCE = "git+https://github.com/coji831/docsys"
+# Pinned to this release, so a repo moves to a newer one only when someone edits the tag.
+SOURCE = f"git+https://github.com/coji831/docsys@v{__version__}"
 MCP_LINE = f"claude mcp add docsys -- uvx --from {SOURCE} docsys mcp"
 
 HOOK = f"""#!/bin/sh

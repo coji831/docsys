@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.1.1 (2026-12-26)
+
+- Install lines, the hook and the printed MCP line are pinned to the release. A hook written by 0.1.0 is
+  unpinned; add `@v0.1.1` to it by hand.
+
 ## 0.1.0 (2026-12-26)
 
 - First standalone version: the checker as a package, schema revision 4 and the guide shipped with it,

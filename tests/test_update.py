@@ -1,5 +1,6 @@
 import json
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -89,6 +90,14 @@ class UpdateTest(unittest.TestCase):
             content = json.loads(out.stdout)["result"]["content"]
             self.assertIn("9.0.0 is available", content[-1]["text"])
             self.assertEqual(len(content), 2)
+
+    def test_every_install_line_names_this_release(self):
+        from docsys import init
+        readme = (Path(SRC).parent / "README.md").read_text(encoding="utf-8")
+        for text in (readme, init.HOOK, init.MCP_LINE):
+            tags = re.findall(r"coji831/docsys(@v[\d.]+\d)?(?=[\s;`])", text)
+            self.assertTrue(tags)
+            self.assertEqual(set(tags), {f"@v{__version__}"})
 
     def test_the_hook_does_not_look(self):
         from docsys import init

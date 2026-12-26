@@ -80,7 +80,7 @@ def message(new: str) -> str:
     return (f"docsys {new} is available; this is {__version__}. Tell the user and suggest upgrading; do not "
             f"upgrade without their approval.\n"
             f"  uvx:  uvx --refresh --from {pinned} docsys --version\n"
-            f"        then use {pinned} in the install line or MCP config, and restart the MCP server\n"
+            f"        then put v{new} in the MCP config and .githooks/pre-commit, and restart the MCP server\n"
             f"  pip:  pip install --upgrade {pinned}")
 
 

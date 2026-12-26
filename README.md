@@ -10,7 +10,7 @@ gives the same `docsys` command.
 ## Set up a repo
 
 ```bash
-uvx --from git+https://github.com/coji831/docsys docsys init
+uvx --from git+https://github.com/coji831/docsys@v0.1.1 docsys init
 ```
 
 `init` writes `docsys.yaml`, a starter doc and index, a question table in `AGENTS.md` and a
@@ -39,7 +39,7 @@ file and remove it from the list. The list may only shrink, compared with the la
 ## Give an agent access (MCP)
 
 ```bash
-claude mcp add docsys -- uvx --from git+https://github.com/coji831/docsys docsys mcp
+claude mcp add docsys -- uvx --from git+https://github.com/coji831/docsys@v0.1.1 docsys mcp
 ```
 
 Tools: `check`, `find` (which file answers a question), `status` (is a file current) and `write_map`.
@@ -55,7 +55,8 @@ an extra text block that asks the agent to suggest upgrading. Nothing upgrades b
 - The pre-commit hook never looks. Set `DOCSYS_NO_UPDATE_CHECK=1` to turn it off everywhere; it is also off
   when `CI` is set.
 
-To stay on one release, add its tag to the source: `git+https://github.com/coji831/docsys@v0.1.0`.
+The install lines above are pinned to a release, and so are the hook and MCP line that `init` prints. To
+upgrade, change the tag in your MCP config and `.githooks/pre-commit`.
 
 ## Use
 
