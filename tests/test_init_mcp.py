@@ -60,14 +60,43 @@ class InitTest(unittest.TestCase):
                              capture_output=True, text=True).stdout.strip()
         self.assertEqual(got, ".githooks")
 
+    def hooks_path(self):
+        return subprocess.run(["git", "-C", str(self.repo), "config", "--get", "core.hooksPath"],
+                              capture_output=True, text=True).stdout.strip()
+
+    def doc(self, name, text):
+        (self.repo / "docs").mkdir(exist_ok=True)
+        (self.repo / "docs" / name).write_text(text, encoding="utf-8")
+
     def test_init_does_not_enable_a_hook_that_would_fail(self):
         subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
-        (self.repo / "docs").mkdir()
-        (self.repo / "docs" / "old.md").write_text("# no metadata\n", encoding="utf-8")
+        self.doc("half.md", '---\npurpose: "x"\n---\n')
         self.assertIn("not enabled yet", cli("init", "--repo", str(self.repo)).stdout)
-        got = subprocess.run(["git", "-C", str(self.repo), "config", "--get", "core.hooksPath"],
-                             capture_output=True, text=True).stdout.strip()
-        self.assertEqual(got, "")
+        self.assertEqual(self.hooks_path(), "")
+
+    def test_existing_docs_are_baselined_and_the_list_only_shrinks(self):
+        subprocess.run(["git", "init", "-q", str(self.repo)], check=True)
+        self.doc("old-deploy.md", "# no metadata\n")
+        self.doc("titled.md", "---\ntitle: x\n---\n")
+        cli("init", "--repo", str(self.repo))
+        self.assertEqual(self.hooks_path(), ".githooks")
+        check = lambda: cli("check", "--repo", str(self.repo))
+        self.assertEqual(check().returncode, 0, check().stdout)
+        self.assertIn("docs/old-deploy.md | no metadata yet", call(self.repo, "find", question="how is it deployed?")[1])
+        for args in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x", "--no-verify"]):
+            subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
+
+        self.doc("new.md", "# no metadata\n")
+        self.assertIn("docs/new.md: no frontmatter", check().stdout)
+        profile = self.repo / "docsys.yaml"
+        kept = profile.read_text(encoding="utf-8")
+        profile.write_text(kept.replace("- docs/titled.md", "- docs/titled.md\n- docs/new.md"), encoding="utf-8")
+        self.assertIn("may only shrink", check().stdout)
+        profile.write_text(kept, encoding="utf-8")
+        (self.repo / "docs" / "new.md").unlink()
+
+        (self.repo / "docs" / "old-deploy.md").unlink()
+        self.assertIn("is gone", check().stdout)
 
     def test_a_passing_run_prints_only_the_summary(self):
         cli("init", "--repo", str(self.repo))

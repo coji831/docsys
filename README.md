@@ -14,8 +14,11 @@ uvx --from git+https://github.com/coji831/docsys docsys init
 ```
 
 `init` writes `docsys.yaml`, a starter doc and index, a question table in `AGENTS.md` and a
-pre-commit hook. It overwrites nothing. Existing files under `docs/` need the metadata shown below; until
-they have it, `init` leaves the hook switched off.
+pre-commit hook. It overwrites nothing.
+
+**Already have docs?** Files under `docs/` without metadata are listed under `baseline` in `docsys.yaml`.
+They are exempt and left out of the index; new files need the metadata shown below. Add metadata to an old
+file and remove it from the list. The list may only shrink, compared with the last commit.
 
 ## Give an agent access (MCP)
 

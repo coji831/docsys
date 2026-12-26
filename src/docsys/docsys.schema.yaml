@@ -481,6 +481,7 @@ settings:
       sweep: "{entrypoint, label_range, hook, ci}"
     optional:
       boundary: "the third-party rule, if this repo has a third party"
+      baseline: "leaves that predate the contract and carry no metadata yet. The list may only shrink"
       clone_pins: "paths outside this repo that leaves cite a revision of"
       entries: "the changelog and its keep count"
       retrieval:

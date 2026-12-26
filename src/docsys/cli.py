@@ -580,6 +580,30 @@ def c16(ctx):
 
 
 # ---------------------------------------------------------------------------------- group: the leaves
+def baseline(ctx: Ctx) -> set[str]:
+    """The leaves the profile exempts from the contract because they predate it."""
+    raw = (ctx.profile or {}).get("baseline")
+    return {str(p) for p in raw} if isinstance(raw, list) else set()
+
+
+def lacks_metadata(path: Path) -> bool:
+    """Neither of the fields only this contract uses. A file with its own `title:` block counts."""
+    fm = frontmatter_of(path) or {}
+    return "purpose" not in fm and "last-verified" not in fm
+
+
+def committed_baseline(ctx: Ctx) -> set[str] | None:
+    """The list as of HEAD, or None where there is nothing to compare with."""
+    try:
+        r = subprocess.run(["git", "-C", str(ctx.repo), "show", f"HEAD:./{PROFILE_NAME}"],
+                           capture_output=True)
+        old = yaml.safe_load(r.stdout.decode("utf-8")) if r.returncode == 0 else None
+    except (OSError, UnicodeError, yaml.YAMLError):
+        return None
+    listed = old.get("baseline") if isinstance(old, dict) else None
+    return {str(p) for p in listed} if isinstance(listed, list) else None
+
+
 @register(17, "leaves", "every leaf carries the contract's fields, with closed-vocabulary values",
           "The map is generated from these four fields, so a leaf without them is invisible to "
           "every reader that starts at the map. The vocabularies are closed - a value outside the "
@@ -590,9 +614,13 @@ def c17(ctx):
     lc = ((ctx.schema.get("frame") or {}).get("leaf_contract") or {})
     fields = [f for f in lc.get("fields") or []]
     bad: list[str] = []
+    exempt, found = baseline(ctx), set()
     for leaf in leaf_paths(ctx):
         rel = leaf.relative_to(ctx.repo).as_posix()
         fm = frontmatter_of(leaf)
+        if rel in exempt and lacks_metadata(leaf):
+            found.add(rel)
+            continue
         if fm is None:
             bad.append(f"{rel}: no frontmatter")
             continue
@@ -605,6 +633,14 @@ def c17(ctx):
         lv = str(fm.get("last-verified") or "")
         if lv and not DATE.match(lv):
             bad.append(f"{rel}: last-verified={lv!r} is not YYYY-MM-DD")
+    for rel in sorted(exempt - found):
+        bad.append(f"{rel}: listed in `baseline` but it has metadata or is gone; remove it from the list "
+                   f"(an empty list stays as `baseline: []`)")
+    before = committed_baseline(ctx)
+    for rel in sorted(exempt - before) if before is not None else []:
+        bad.append(f"{rel}: added to `baseline`, which may only shrink; give the file metadata instead")
+    if found:
+        ctx.notes.append(f"{len(found)} file(s) are in `baseline`: exempt from metadata until someone adds it")
     return (not bad), ("\n".join(bad[:20]) + (f"\n... and {len(bad) - 20} more" if len(bad) > 20 else "")
                        ) if bad else f"{len(leaf_paths(ctx))} leaf(es) carry the contract"
 
@@ -988,11 +1024,12 @@ def c27(ctx):
 
 # ------------------------------------------------------------------------------------------ the run
 def leaf_rows(ctx: Ctx) -> list[tuple[str, dict]]:
-    rows = []
+    rows, exempt = [], baseline(ctx)
     for leaf in leaf_paths(ctx):
+        rel = leaf.relative_to(ctx.repo).as_posix()
         fm = frontmatter_of(leaf)
-        if fm:
-            rows.append((leaf.relative_to(ctx.repo).as_posix(), fm))
+        if fm and not (rel in exempt and lacks_metadata(leaf)):
+            rows.append((rel, fm))
     return sorted(rows)
 
 
@@ -1502,6 +1539,8 @@ def main() -> int:
         # frontmatter, the map describes nothing - and checks 12 and 13 would both pass over it,
         # which is the shape of defect this whole system exists to make impossible.
         matched = leaf_glob_matches(ctx)
+        matched = [p for p in matched if not (p.relative_to(ctx.repo).as_posix() in baseline(ctx)
+                                              and lacks_metadata(p))]
         if len(matched) > len(rows):
             print(f"WARNING  {len(matched)} file(s) match the leaf globs and only {len(rows)} carry "
                   f"frontmatter, so this map describes {len(rows)} of them. The gate's leaf check "

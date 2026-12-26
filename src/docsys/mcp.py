@@ -10,7 +10,9 @@ import argparse
 import contextlib
 import io
 import json
+import re
 import sys
+from os.path import commonprefix
 from pathlib import Path
 
 from . import __version__, cli
@@ -47,6 +49,21 @@ def _row(path: str, fm: dict) -> str:
             f"audience: {fm.get('audience')} | {fm.get('purpose')}")
 
 
+def _unmapped(ctx: cli.Ctx) -> list[str]:
+    exempt = cli.baseline(ctx)
+    return [rel for p in cli.leaf_paths(ctx)
+            if (rel := p.relative_to(ctx.repo).as_posix()) in exempt and cli.lacks_metadata(p)]
+
+
+def _words(path: str) -> set[str]:
+    return set(cli.probe_terms(re.sub(r"[/_.-]+", " ", path.removesuffix(".md"))))
+
+
+def _overlap(terms: set[str], words: set[str]) -> int:
+    """How many terms appear, counting a shared stem of five letters: deployed finds deployment."""
+    return sum(any(a == b or len(commonprefix([a, b])) >= 5 for b in words) for a in terms)
+
+
 def check(repo: Path, args: dict) -> str:
     ctx = _context(repo)
     results = cli.evaluate(ctx)
@@ -72,24 +89,29 @@ def find(repo: Path, args: dict) -> str:
         p = repo / str(name)
         if p.is_file():
             for row in cli._question_rows(p.read_text(encoding="utf-8", errors="replace")):
-                score = len(terms & set(cli.probe_terms(row)))
+                score = _overlap(terms, set(cli.probe_terms(row)))
                 if score:
                     lines.append((score, f"from the question table in {name}: {row.strip()}"))
     pointed = [text for _, text in sorted(lines, key=lambda x: -x[0])[:3]]
-    scored = [(len(terms & set(cli.probe_terms(f"{path.replace('/', ' ').replace('.md', '')} "
-                                               f"{fm.get('purpose')}"))), path, fm)
+    scored = [(_overlap(terms, _words(path) | set(cli.probe_terms(str(fm.get("purpose"))))), path, fm)
               for path, fm in cli.leaf_rows(ctx)]
     matches = [_row(path, fm) for score, path, fm in sorted(scored, key=lambda x: (-x[0], x[1])) if score][:5]
+    named = sorted((-_overlap(terms, _words(p)), p) for p in _unmapped(ctx) if _overlap(terms, _words(p)))
+    matches += [f"{p} | no metadata yet, matched by file name" for _, p in named[:5]]
     if not pointed and not matches:
         return "No file's purpose matches that question. Call `status` with no path to list them all."
     return "\n".join(pointed + matches)
 
 
 def status(repo: Path, args: dict) -> str:
-    rows = dict(cli.leaf_rows(_context(repo)))
+    ctx = _context(repo)
+    rows, unmapped = dict(cli.leaf_rows(ctx)), _unmapped(ctx)
     path = str(args.get("path") or "").replace("\\", "/").strip()
     if not path:
-        return "\n".join(_row(p, fm) for p, fm in rows.items()) or "No documentation files are declared."
+        listed = [_row(p, fm) for p, fm in rows.items()] + [f"{p} | no metadata yet" for p in unmapped]
+        return "\n".join(listed) or "No documentation files are declared."
+    if path in unmapped:
+        return f"{path} | no metadata yet, so how current it is is unknown"
     if path not in rows:
         raise ValueError(f"{path!r} is not a documentation file with metadata here")
     return _row(path, rows[path])

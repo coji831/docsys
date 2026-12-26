@@ -5,3 +5,4 @@
 - First standalone version: the checker as a package, schema revision 4 and the guide shipped with it,
   and a self-test with a negative control for each of the 27 checks.
 - `init` to set up a repo, and `mcp`, a dependency-free MCP server with four tools.
+- A shrink-only `baseline`, so a repo with existing docs can adopt it without editing each one first.

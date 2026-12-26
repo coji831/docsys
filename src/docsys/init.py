@@ -135,15 +135,19 @@ def main(argv: list[str]) -> int:
     header = ("# Docs system profile. `docsys` checks the repo against it.\n"
               "# The retrieval probe is a placeholder: replace the questions and point each at the file that "
               "answers it.\n")
+    bare = [p.relative_to(repo).as_posix() for p in leaves if cli.lacks_metadata(p)]
+    if bare:
+        profile["baseline"] = bare
     write_new(repo / cli.PROFILE_NAME, header + yaml.safe_dump(profile, sort_keys=False, width=100), done, repo)
 
     ctx = cli.build_context(repo, cli.SCHEMA_DEFAULT)
     (repo / target).parent.mkdir(parents=True, exist_ok=True)
     (repo / target).write_text(cli.map_text(ctx), encoding="utf-8", newline="\n")
     done.append(f"wrote the index {target}")
-    # A hook that fails from the first minute would block every commit, so it waits for the metadata.
-    bare = [p for p in leaves if not cli.frontmatter_of(p)]
-    if bare and not args.no_hook:
+    # A hook that fails from the first minute would block every commit, so it waits for a passing check.
+    ctx = cli.build_context(repo, cli.SCHEMA_DEFAULT)
+    failing = [r for r in cli.evaluate(ctx) if not r.ok and r.severity == "fail"]
+    if failing and not args.no_hook:
         done.append("the hook is not enabled yet; once `docsys` passes, enable it with: "
                     "git config core.hooksPath .githooks")
     elif not args.no_hook:
@@ -152,11 +156,8 @@ def main(argv: list[str]) -> int:
     for line in done:
         print(f"  {line}")
     if bare:
-        print(f"\n  {len(bare)} existing file(s) under docs/ have no frontmatter, so the check fails until "
-              f"they do:")
-        for p in bare[:10]:
-            print(f"    {p.relative_to(repo).as_posix()}")
-        if len(bare) > 10:
-            print(f"    ... and {len(bare) - 10} more")
+        print(f"\n  {len(bare)} existing file(s) have no metadata. They are listed under `baseline` in "
+              f"{cli.PROFILE_NAME}:\n  exempt for now, and left out of the index. Add metadata to one and "
+              f"remove it from the list.\n  New files need metadata; the list may only shrink.")
     print(f"\nRun `docsys` to check. To give an agent the same tools:\n  {MCP_LINE}")
     return 0
