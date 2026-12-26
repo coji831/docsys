@@ -94,7 +94,9 @@ class InitTest(unittest.TestCase):
         self.assertEqual(self.hooks_path(), ".githooks")
         check = lambda: cli("check", "--repo", str(self.repo))
         self.assertEqual(check().returncode, 0, check().stdout)
-        self.assertIn("docs/old-deploy.md | no metadata yet", call(self.repo, "find", question="how is it deployed?")[1])
+        found = call(self.repo, "find", question="how is it deployed?")[1]
+        self.assertIn("docs/old-deploy.md | no metadata yet", found)
+        self.assertNotIn("question table", found)
         for args in (["add", "-A"], ["-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x", "--no-verify"]):
             subprocess.run(["git", "-C", str(self.repo), *args], check=True, capture_output=True)
 

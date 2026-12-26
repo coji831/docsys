@@ -89,7 +89,8 @@ def find(repo: Path, args: dict) -> str:
         p = repo / str(name)
         if p.is_file():
             for row in cli._question_rows(p.read_text(encoding="utf-8", errors="replace")):
-                score = _overlap(terms, set(cli.probe_terms(row)))
+                # The question cell only: a path in the answer cell would make any row match on a file name.
+                score = _overlap(terms, set(cli.probe_terms(row.strip().strip("|").split("|")[0])))
                 if score:
                     lines.append((score, f"from the question table in {name}: {row.strip()}"))
     pointed = [text for _, text in sorted(lines, key=lambda x: -x[0])[:3]]

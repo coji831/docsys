@@ -9,7 +9,7 @@ description = "A shape gate for agent-facing documentation: leaf metadata, a gen
 readme = "README.md"
 license = { text = "MIT" }
 authors = [{ name = "Hiep Le Huy" }]
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["PyYAML>=6"]
 
 [project.scripts]
