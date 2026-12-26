@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.0 (unreleased)
+## 0.1.0 (2026-12-26)
 
 - First standalone version: the checker as a package, schema revision 4 and the guide shipped with it,
   and a self-test with a negative control for each of the 27 checks.
@@ -8,3 +8,4 @@
 - A shrink-only `baseline`, so a repo with existing docs can adopt it without editing each one first.
 - `init` finds documentation folders, asks which to include, and takes `--path`, `--exclude`, `--category`,
   `--strict`, `--dry-run` and `--yes`.
+- A notice in command output and MCP results when a newer release exists, and `check-update`.

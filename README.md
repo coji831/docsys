@@ -4,8 +4,8 @@ A shape gate for the documentation an agent reads. It checks that every ground-t
 it is, that a generated index matches those files, that always-loaded rules stay under a byte budget and
 that the rules point to the right file. It does not judge whether the text is true.
 
-Status: **not released yet**, so the two `uvx` commands below work only once this repo is on GitHub.
-From a local checkout, `pip install .` gives the same `docsys` command.
+The commands below need [uv](https://docs.astral.sh/uv/) and Git. From a local checkout, `pip install .`
+gives the same `docsys` command.
 
 ## Set up a repo
 
@@ -44,6 +44,18 @@ claude mcp add docsys -- uvx --from git+https://github.com/coji831/docsys docsys
 
 Tools: `check`, `find` (which file answers a question), `status` (is a file current) and `write_map`.
 Other MCP clients use the same command: `uvx`, with the arguments after it.
+
+## New versions
+
+When a newer release exists, the command prints a notice on stderr, and each MCP tool result carries it as
+an extra text block that asks the agent to suggest upgrading. Nothing upgrades by itself.
+
+- `docsys check-update` asks now: exit 0 up to date, 2 newer version, 1 could not reach the repo.
+- The notice looks up this repo's release tags with `git ls-remote`, at most once a day. It sends nothing else.
+- The pre-commit hook never looks. Set `DOCSYS_NO_UPDATE_CHECK=1` to turn it off everywhere; it is also off
+  when `CI` is set.
+
+To stay on one release, add its tag to the source: `git+https://github.com/coji831/docsys@v0.1.0`.
 
 ## Use
 

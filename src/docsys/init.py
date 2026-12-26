@@ -23,6 +23,8 @@ MCP_LINE = f"claude mcp add docsys -- uvx --from {SOURCE} docsys mcp"
 
 HOOK = f"""#!/bin/sh
 # Blocks a commit when the docsys gate fails. Warnings do not block.
+# The hook stays offline: no version check.
+export DOCSYS_NO_UPDATE_CHECK=1
 run() {{
   if command -v docsys >/dev/null 2>&1; then docsys
   else uvx --from {SOURCE} docsys; fi

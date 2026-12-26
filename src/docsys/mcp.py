@@ -15,7 +15,7 @@ import sys
 from os.path import commonprefix
 from pathlib import Path
 
-from . import __version__, cli
+from . import __version__, cli, update
 
 PROTOCOL = "2025-06-18"
 
@@ -157,7 +157,11 @@ def handle(repo: Path, message: dict) -> dict | None:
                 text, failed = HANDLERS[params["name"]](repo, params.get("arguments") or {}), False
         except Exception as exc:
             text, failed = f"{type(exc).__name__}: {exc}", True
-        reply["result"] = {"content": [{"type": "text", "text": text}], "isError": failed}
+        content = [{"type": "text", "text": text}]
+        note = update.notice()
+        if note:
+            content.append({"type": "text", "text": note})
+        reply["result"] = {"content": content, "isError": failed}
     elif method == "tools/call":
         reply["error"] = {"code": -32602, "message": f"unknown tool {params.get('name')!r}"}
     else:

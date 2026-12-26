@@ -59,6 +59,8 @@ from pathlib import Path
 
 import yaml
 
+from . import __version__
+
 SCHEMA_DEFAULT = Path(__file__).resolve().with_name("docsys.schema.yaml")
 PROFILE_NAME = "docsys.yaml"
 
@@ -1482,6 +1484,23 @@ ALIASES = {"check": [], "map": ["--write-map"], "probe": ["--probe"], "self-test
 def main() -> int:
     argv = sys.argv[1:]
     command = argv[0] if argv else ""
+    if command == "--version":
+        print(f"docsys {__version__}")
+        return 0
+    if command == "check-update":
+        from . import update
+        return update.main(argv[1:])
+    code = _run(argv, command)
+    # stderr, so the report on stdout stays as it is. `mcp` puts the notice in its results instead.
+    if command not in ("mcp", "self-test", "--self-test"):
+        from . import update
+        note = update.notice()
+        if note:
+            print(f"\n{note}", file=sys.stderr)
+    return code
+
+
+def _run(argv: list[str], command: str) -> int:
     if command == "init":
         from . import init
         return init.main(argv[1:])
@@ -1490,7 +1509,7 @@ def main() -> int:
         return mcp.main(argv[1:])
     if command in ALIASES:
         argv = ALIASES[command] + argv[1:]
-    ap = argparse.ArgumentParser(prog="docsys", epilog="commands: init, mcp, check, map, probe, self-test, list",
+    ap = argparse.ArgumentParser(prog="docsys", epilog="commands: init, mcp, check, map, probe, self-test, list, check-update; --version",
                                  description="Check a docs system's shape against the schema.")
     ap.add_argument("--repo", default=".", help="the repo to check (default: the current directory)")
     ap.add_argument("--schema", default=str(SCHEMA_DEFAULT), help="the schema to check against")
